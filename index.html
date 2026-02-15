@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
+    <title>⚡ FASTTEAM | Kaspi Спорт Платформасы</title>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    
+    <!-- Leaflet Карта (қажет болса) -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    
+    <!-- QR Code Generator -->
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.1/build/qrcode.min.js"></script>
+    
+    <!-- CSS файл -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body data-sport="football">
+    <!-- KASPI MODAL -->
+    <div id="kaspiModal" class="kaspi-modal hidden">
+        <div class="kaspi-modal-content">
+            <div class="kaspi-modal-header">
+                <i class="fas fa-times-circle kaspi-close" id="closeKaspiModal"></i>
+                <div class="kaspi-logo">
+                    <i class="fas fa-bolt"></i>
+                    <span>FASTTEAM</span>
+                </div>
+                <div class="kaspi-badge">
+                    <i class="fas fa-shield-alt"></i> <span data-i18n="kaspiSecure">Kaspi Қауіпсіз төлем</span>
+                </div>
+            </div>
+            <div class="kaspi-modal-body">
+                <div class="kaspi-merchant">
+                    <div class="kaspi-merchant-icon">
+                        <i class="fas fa-crown"></i>
+                    </div>
+                    <div class="kaspi-merchant-info">
+                        <h3 id="kaspiModalTitle">FASTTEAM PREMIUM</h3>
+                        <p id="kaspiModalDesc"><span data-i18n="monthlySubscription">Айлық жазылым</span></p>
+                    </div>
+                </div>
+                
+                <div class="kaspi-amount">
+                    <span class="kaspi-amount-label" data-i18n="paymentAmount">Төлем сомасы</span>
+                    <span class="kaspi-amount-value" id="kaspiAmount">1 990 ₸</span>
+                </div>
+                
+                <!-- KASPI GOLD -->
+                <div class="kaspi-card-details" onclick="copyKaspiNumber()">
+                    <div class="kaspi-card-header">
+                        <i class="fas fa-credit-card" style="color: #ffd700;"></i>
+                        <span>Kaspi Gold</span>
+                        <span class="kaspi-card-badge" data-i18n="debit">Дебет</span>
+                    </div>
+                    <div class="kaspi-card-number">4400 4304 3034 6997</div>
+                    <div class="kaspi-card-name">
+                        <i class="fas fa-user"></i> Дінмұхаммед Б.
+                    </div>
+                </div>
+                
+                <!-- ХАЛЫҚ БАНК -->
+                <div class="halyk-card" onclick="copyHalykNumber()">
+                    <div class="halyk-card-header">
+                        <i class="fas fa-university"></i>
+                        <span>Халық Банк</span>
+                    </div>
+                    <div class="halyk-card-number">4003 0351 9766 2062</div>
+                    <div class="halyk-card-name">
+                        <i class="fas fa-user"></i> Дінмұхаммед Б.
+                    </div>
+                    <div class="halyk-card-details">
+                        <div class="halyk-detail-item">
+                            <i class="fas fa-building"></i>
+                            <span data-i18n="bank">Банк</span>: Халық Банк
+                        </div>
+                        <div class="halyk-detail-item">
+                            <i class="fas fa-user"></i>
+                            <span data-i18n="recipient">Алушы</span>: Дінмұхаммед Б.
+                        </div>
+                        <div class="halyk-detail-item">
+                            <i class="fas fa-credit-card"></i>
+                            <span data-i18n="card">Карта</span>: 4003 0351 9766 2062
+                        </div>
+                        <div class="halyk-detail-item">
+                            <i class="fas fa-calendar"></i>
+                            <span data-i18n="expiry">Мерзімі</span>: 12/27
+                        </div>
+                    </div>
+                </div>
+
+                <!-- VISA КАРТАСЫ -->
+                <div class="visa-card-section" id="visaCardSection">
+                    <div class="visa-card-header">
+                        <i class="fab fa-cc-visa" style="color: #1a1f71;"></i>
+                        <span>Visa</span>
+                    </div>
+                    <div class="visa-card-form" id="visaCardForm">
+                        <div class="form-group">
+                            <label data-i18n="cardNumber">Карта нөмірі</label>
+                            <input type="text" id="visaCardNumber" placeholder="4111 1111 1111 1111" maxlength="19">
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group half">
+                                <label data-i18n="expiryDate">Мерзімі</label>
+                                <input type="text" id="visaExpiry" placeholder="MM/YY" maxlength="5">
+                            </div>
+                            <div class="form-group half">
+                                <label data-i18n="cvv">CVV</label>
+                                <input type="text" id="visaCvv" placeholder="123" maxlength="3">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label data-i18n="cardHolder">Карта иесі</label>
+                            <input type="text" id="visaCardHolder" placeholder="DINMUKHAMMED B.">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="kaspi-qr-placeholder">
+                    <i class="fas fa-qrcode"></i>
+                    <span data-i18n="scanKaspiQR">Kaspi QR сканерлеу</span>
+                    <small data-i18n="clickToCopyCard">Картаны басып нөмірді көшіріңіз</small>
+                </div>
+                
+                <div class="kaspi-actions">
+                    <button class="kaspi-copy-btn" id="kaspiCopyNumberBtn">
+                        <i class="fas fa-copy"></i> <span data-i18n="copyKaspiNumber">Kaspi нөмірін көшіру</span>
+                    </button>
+                    <button class="halyk-copy-btn" id="halykCopyNumberBtn">
+                        <i class="fas fa-copy"></i> <span data-i18n="copyHalykNumber">Халық Банк нөмірін көшіру</span>
+                    </button>
+                </div>
+                
+                <div class="kaspi-footer">
+                    <i class="fas fa-lock"></i>
+                    <span data-i18n="securePayment">Төлем қауіпсіз. Сіздің деректеріңіз қорғалған.</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- QR CHECK-IN MODAL -->
+    <div id="qrCheckinModal" class="qr-modal hidden">
+        <div class="qr-modal-content">
+            <div class="qr-modal-header">
+                <h3><i class="fas fa-qrcode"></i> <span data-i18n="qrCheckIn">QR Check-In</span></h3>
+                <i class="fas fa-times-circle close-qr-modal" id="closeQrModal"></i>
+            </div>
+            <div class="qr-modal-body">
+                <div id="qrCodeContainer" class="qr-code-container">
+                    <canvas id="qrCodeCanvas"></canvas>
+                </div>
+                <div class="qr-match-info" id="qrMatchInfo">
+                    <h4>⚽ Динамо</h4>
+                    <p><i class="fas fa-map-marker-alt"></i> Тараз, Орталық стадион</p>
+                    <p><i class="far fa-clock"></i> 20:00</p>
+                </div>
+                <div class="qr-instructions">
+                    <i class="fas fa-info-circle"></i>
+                    <span data-i18n="qrInstructions">Кіру үшін QR кодты сканерлеңіз</span>
+                </div>
+                <button class="qr-download-btn" id="downloadQrBtn">
+                    <i class="fas fa-download"></i> <span data-i18n="downloadQr">QR кодты жүктеу</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- WAITLIST MODAL -->
+    <div id="waitlistModal" class="waitlist-modal hidden">
+        <div class="waitlist-modal-content">
+            <div class="waitlist-modal-header">
+                <h3><i class="fas fa-clock"></i> <span data-i18n="waitlist">Күту тізімі</span></h3>
+                <i class="fas fa-times-circle close-waitlist-modal" id="closeWaitlistModal"></i>
+            </div>
+            <div class="waitlist-modal-body">
+                <div class="waitlist-match-info" id="waitlistMatchInfo">
+                    <h4>⚽ Динамо</h4>
+                    <p><span class="waitlist-position" id="waitlistPosition">#3</span> <span data-i18n="positionInQueue">кезектегі орын</span></p>
+                </div>
+                <div class="waitlist-progress">
+                    <div class="waitlist-progress-bar" id="waitlistProgressBar" style="width: 60%;"></div>
+                </div>
+                <p class="waitlist-estimate" id="waitlistEstimate"><i class="far fa-clock"></i> <span data-i18n="estimatedWait">Шамамен 15 мин күту</span></p>
+                <div class="waitlist-players" id="waitlistPlayers">
+                    <div class="waitlist-player">
+                        <span class="player-name">Марат</span>
+                        <span class="player-status waiting"><i class="fas fa-hourglass-half"></i> <span data-i18n="waiting">Күтуде</span></span>
+                    </div>
+                    <div class="waitlist-player">
+                        <span class="player-name">Айбек</span>
+                        <span class="player-status waiting"><i class="fas fa-hourglass-half"></i> <span data-i18n="waiting">Күтуде</span></span>
+                    </div>
+                    <div class="waitlist-player current">
+                        <span class="player-name">Сіз</span>
+                        <span class="player-status"><i class="fas fa-arrow-right"></i> <span data-i18n="yourTurn">Сіздің кезегіңіз</span></span>
+                    </div>
+                </div>
+                <button class="waitlist-leave-btn" id="leaveWaitlistBtn">
+                    <i class="fas fa-times"></i> <span data-i18n="leaveQueue">Кезектен шығу</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- АВАТАР MODAL -->
+    <div id="avatarModal" class="avatar-modal hidden">
+        <div class="avatar-modal-content">
+            <div class="avatar-modal-header">
+                <h3 data-i18n="changeProfilePhoto">Профиль суретін өзгерту</h3>
+                <i class="fas fa-times-circle close-avatar-modal" id="closeAvatarModal"></i>
+            </div>
+            <div class="avatar-modal-body">
+                <div class="current-avatar">
+                    <img id="currentAvatarImg" src="https://ui-avatars.com/api/?name=Д&background=00c8ff&color=fff" alt="Avatar">
+                </div>
+                <div class="avatar-upload">
+                    <label for="avatarUpload" class="avatar-upload-btn">
+                        <i class="fas fa-cloud-upload-alt"></i> <span data-i18n="selectImage">Сурет таңдау</span>
+                    </label>
+                    <input type="file" id="avatarUpload" accept="image/*" hidden>
+                </div>
+                <div class="avatar-presets">
+                    <h4 data-i18n="orChoose">Немесе таңдаңыз:</h4>
+                    <div class="avatar-preset-list">
+                        <div class="avatar-preset" data-avatar="1">⚽</div>
+                        <div class="avatar-preset" data-avatar="2">🏀</div>
+                        <div class="avatar-preset" data-avatar="3">🏐</div>
+                        <div class="avatar-preset" data-avatar="4">🎾</div>
+                        <div class="avatar-preset" data-avatar="5">🥊</div>
+                        <div class="avatar-preset" data-avatar="6">🎮</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- КОМАНДА ҚҰРУ MODAL -->
+    <div id="teamModal" class="team-modal hidden">
+        <div class="team-modal-content">
+            <div class="team-modal-header">
+                <h3><i class="fas fa-users"></i> <span data-i18n="createNewTeam">Жаңа команда құру</span></h3>
+                <i class="fas fa-times-circle close-team-modal"></i>
+            </div>
+            <div class="team-modal-body">
+                <div class="form-group">
+                    <label data-i18n="teamName">Команда аты</label>
+                    <input type="text" id="teamName" placeholder="Мысалы: Тарландар">
+                </div>
+                <div class="form-group">
+                    <label data-i18n="sportType">Спорт түрі</label>
+                    <select id="teamSport">
+                        <option value="football">⚽ <span data-i18n="football">Футбол</span></option>
+                        <option value="basketball">🏀 <span data-i18n="basketball">Баскетбол</span></option>
+                        <option value="volleyball">🏐 <span data-i18n="volleyball">Волейбол</span></option>
+                        <option value="freefire">🔥 <span data-i18n="freefire">Free Fire</span></option>
+                        <option value="pubg">🪂 <span data-i18n="pubg">PUBG</span></option>
+                        <option value="cs2">💣 <span data-i18n="cs2">CS2</span></option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label data-i18n="city">Қала</label>
+                    <select id="teamCity">
+                        <option value="taraz">🇰🇿 <span data-i18n="taraz">Тараз</span></option>
+                        <option value="almaty">🇰🇿 <span data-i18n="almaty">Алматы</span></option>
+                        <option value="astana">🇰🇿 <span data-i18n="astana">Астана</span></option>
+                        <option value="online">🌐 <span data-i18n="online">Онлайн</span></option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label data-i18n="teamLogo">Команда логотипі</label>
+                    <div class="team-logo-presets">
+                        <div class="team-logo-preset selected">⚽</div>
+                        <div class="team-logo-preset">🏀</div>
+                        <div class="team-logo-preset">🏐</div>
+                        <div class="team-logo-preset">🥊</div>
+                        <div class="team-logo-preset">🎮</div>
+                        <div class="team-logo-preset">🦅</div>
+                    </div>
+                </div>
+                <button class="team-create-btn" data-i18n="createTeam">Команда құру</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ТУРНИР ҚҰРУ МОДАЛЫ -->
+    <div id="tournamentModal" class="tournament-modal hidden">
+        <div class="tournament-modal-content">
+            <div class="tournament-modal-header">
+                <h3><i class="fas fa-trophy"></i> <span data-i18n="createNewTournament">Жаңа турнир құру</span></h3>
+                <i class="fas fa-times-circle" id="closeTournamentModal"></i>
+            </div>
+            <div class="tournament-modal-body">
+                <div class="form-group">
+                    <label data-i18n="tournamentName">Турнир аты</label>
+                    <input type="text" id="tournamentName" placeholder="Мысалы: Тараз Кубогі 2025">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label data-i18n="sportType">Спорт түрі</label>
+                        <select id="tournamentSport">
+                            <option value="football">⚽ <span data-i18n="football">Футбол</span></option>
+                            <option value="basketball">🏀 <span data-i18n="basketball">Баскетбол</span></option>
+                            <option value="freefire">🔥 <span data-i18n="freefire">Free Fire</span></option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="city">Қала</label>
+                        <select id="tournamentCity">
+                            <option value="taraz">🇰🇿 <span data-i18n="taraz">Тараз</span></option>
+                            <option value="almaty">🇰🇿 <span data-i18n="almaty">Алматы</span></option>
+                            <option value="online">🌐 <span data-i18n="online">Онлайн</span></option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label data-i18n="startDate">Басталу күні</label>
+                        <input type="date" id="tournamentDate">
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="participants">Қатысушылар</label>
+                        <select id="tournamentPlayers">
+                            <option value="8">8</option>
+                            <option value="16">16</option>
+                            <option value="32">32</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label data-i18n="prizePool">Жүлде қоры (₸)</label>
+                        <input type="number" id="tournamentPrize" value="50000">
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="entryFee">Қатысу жарнасы (₸)</label>
+                        <input type="number" id="tournamentEntryFee" value="0">
+                    </div>
+                </div>
+                <button class="tournament-create-btn" id="createTournamentBtn">
+                    <i class="fas fa-check-circle"></i> <span data-i18n="createTournament">Турнир құру</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ЛОГИН МОДАЛЫ -->
+    <div id="loginModal" class="login-modal">
+        <div class="login-card">
+            <div class="login-header">
+                <i class="fas fa-bolt"></i>
+                <h2 id="modalTitle" data-i18n="welcome">Қош келдіңіз!</h2>
+            </div>
+            
+            <div class="language-selector">
+                <button class="lang-btn active" data-lang="kk"><i class="fas fa-language"></i> Қазақша</button>
+                <button class="lang-btn" data-lang="ru"><i class="fas fa-language"></i> Русский</button>
+                <button class="lang-btn" data-lang="en"><i class="fas fa-language"></i> English</button>
+            </div>
+
+            <div class="auth-tabs">
+                <button class="auth-tab active" id="loginTab"><i class="fas fa-sign-in-alt"></i> <span data-i18n="login">Кіру</span></button>
+                <button class="auth-tab" id="registerTab"><i class="fas fa-user-plus"></i> <span data-i18n="register">Тіркелу</span></button>
+            </div>
+
+            <div id="loginForm" class="auth-form">
+                <div class="input-group">
+                    <label data-i18n="phoneNumber">Телефон нөмірі</label>
+                    <div class="phone-input-wrapper">
+                        <span class="phone-prefix">+7</span>
+                        <input type="tel" id="loginPhone" placeholder="700 123 45 67" maxlength="10">
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label data-i18n="password">Құпия сөз</label>
+                    <input type="password" id="loginPassword" placeholder="••••••••">
+                </div>
+                <div class="forgot-password">
+                    <a href="#" id="forgotPasswordLink" data-i18n="forgotPassword">Құпия сөзді ұмыттыңыз ба?</a>
+                </div>
+                <button class="auth-btn login" id="loginBtn"><i class="fas fa-sign-in-alt"></i> <span data-i18n="login">Кіру</span></button>
+            </div>
+
+            <div id="registerForm" class="auth-form hidden">
+                <div class="input-group">
+                    <label data-i18n="fullName">Аты-жөні</label>
+                    <input type="text" id="regName" placeholder="Дінмұхаммед Б.">
+                </div>
+                <div class="input-group">
+                    <label data-i18n="phoneNumber">Телефон нөмірі</label>
+                    <div class="phone-input-wrapper">
+                        <span class="phone-prefix">+7</span>
+                        <input type="tel" id="regPhone" placeholder="700 123 45 67" maxlength="10">
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label data-i18n="password">Құпия сөз</label>
+                    <input type="password" id="regPassword" placeholder="••••••••">
+                </div>
+                <div class="input-group">
+                    <label data-i18n="city">Қала</label>
+                    <select id="citySelect">
+                        <option value="taraz">🇰🇿 <span data-i18n="taraz">Тараз</span></option>
+                        <option value="almaty">🇰🇿 <span data-i18n="almaty">Алматы</span></option>
+                        <option value="online">🌐 <span data-i18n="online">Онлайн</span></option>
+                    </select>
+                </div>
+                <button class="auth-btn register" id="registerBtn"><i class="fas fa-user-plus"></i> <span data-i18n="register">Тіркелу</span></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- НЕГІЗГІ САЙТ -->
+    <div id="mainContent" class="hidden">
+        <div class="container">
+            <!-- HEADER -->
+            <header>
+                <div class="logo">
+                    <i class="fas fa-bolt"></i>
+                    <h1>FAST<span>TEAM</span></h1>
+                </div>
+                
+                <div class="user-menu">
+                    <div class="user-info" id="profileCard">
+                        <div class="user-avatar" id="userAvatar">Д</div>
+                        <div class="user-details">
+                            <span class="user-name" id="userNameDisplay">Дінмұхаммед</span>
+                            <span class="user-phone" id="userPhoneDisplay">+7 700 123 45 67</span>
+                            <span class="user-city" id="userCityDisplay"><i class="fas fa-map-marker-alt"></i> <span data-i18n="taraz">Тараз</span></span>
+                            <span class="user-badge vip-badge">VIP</span>
+                        </div>
+                    </div>
+                    <button class="logout-btn" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> <span data-i18n="logout">Шығу</span></button>
+                </div>
+            </header>
+
+            <!-- ҚАЛА ТАҢДАУ БАРЫ -->
+            <div class="city-selector-bar">
+                <div class="city-selector-wrapper">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <select id="mainCitySelect" class="main-city-select">
+                        <option value="taraz" selected>🇰🇿 <span data-i18n="taraz">Тараз</span></option>
+                        <option value="almaty">🇰🇿 <span data-i18n="almaty">Алматы</span></option>
+                        <option value="astana">🇰🇿 <span data-i18n="astana">Астана</span></option>
+                        <option value="online">🌐 <span data-i18n="online">Онлайн</span></option>
+                    </select>
+                </div>
+                <span id="activeCityLabel" class="active-city-label" data-i18n="sportEventsIn">Тараздағы спорт оқиғалары</span>
+                
+                <!-- АУА РАЙЫ -->
+                <div class="weather-widget-small" id="weatherWidget" onclick="refreshWeather()">
+                    <i class="fas fa-sun"></i> <span>+23°C</span>
+                </div>
+            </div>
+
+            <!-- СПОРТ ЖӘНЕ КИБЕРСПОРТ ТАҢДАУ -->
+            <div class="sport-type-selector">
+                <button class="sport-type-btn active" data-type="sport" id="sportTypeBtn">
+                    <i class="fas fa-futbol"></i> <span data-i18n="sport">СПОРТ</span>
+                </button>
+                <button class="sport-type-btn" data-type="esport" id="esportTypeBtn">
+                    <i class="fas fa-gamepad"></i> <span data-i18n="esport">КИБЕРСПОРТ</span>
+                </button>
+            </div>
+
+            <!-- СПОРТ КАТЕГОРИЯЛАРЫ (12) -->
+            <div id="sportCategories" class="sports-section-wrapper">
+                <div class="sports-categories-container">
+                    <div class="sports-categories">
+                        <div class="sports-row">
+                            <button class="sport-category active" data-sport="football"><i class="fas fa-futbol"></i> <span data-i18n="football">Футбол</span></button>
+                            <button class="sport-category" data-sport="basketball"><i class="fas fa-basketball"></i> <span data-i18n="basketball">Баскетбол</span></button>
+                            <button class="sport-category" data-sport="volleyball"><i class="fas fa-volleyball"></i> <span data-i18n="volleyball">Волейбол</span></button>
+                            <button class="sport-category" data-sport="tennis"><i class="fas fa-table-tennis"></i> <span data-i18n="tennis">Теннис</span></button>
+                            <button class="sport-category" data-sport="boxing"><i class="fas fa-boxing-glove"></i> <span data-i18n="boxing">Бокс</span></button>
+                            <button class="sport-category" data-sport="mma"><i class="fas fa-fist-raised"></i> <span data-i18n="mma">MMA</span></button>
+                        </div>
+                        <div class="sports-row">
+                            <button class="sport-category" data-sport="chess"><i class="fas fa-chess-knight"></i> <span data-i18n="chess">Шахмат</span></button>
+                            <button class="sport-category" data-sport="handball"><i class="fas fa-handball"></i> <span data-i18n="handball">Гандбол</span></button>
+                            <button class="sport-category" data-sport="hockey"><i class="fas fa-hockey-puck"></i> <span data-i18n="hockey">Хоккей</span></button>
+                            <button class="sport-category" data-sport="futsal"><i class="fas fa-futbol"></i> <span data-i18n="futsal">Футзал</span></button>
+                            <button class="sport-category" data-sport="athletics"><i class="fas fa-running"></i> <span data-i18n="athletics">Атлетика</span></button>
+                            <button class="sport-category" data-sport="swimming"><i class="fas fa-swimmer"></i> <span data-i18n="swimming">Жүзу</span></button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="action-buttons-container">
+                    <div class="action-buttons">
+                        <button class="btn btn-primary" id="mainCreateBtn"><i class="fas fa-plus-circle"></i> <span data-i18n="createMatch">Матч құру</span></button>
+                        <button class="btn btn-secondary" id="createTeamBtn"><i class="fas fa-users"></i> <span data-i18n="createTeam">Команда құру</span></button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- КИБЕРСПОРТ КАТЕГОРИЯЛАРЫ (12) -->
+            <div id="esportCategories" class="sports-section-wrapper hidden">
+                <div class="sports-categories-container">
+                    <div class="sports-categories">
+                        <div class="sports-row">
+                            <button class="sport-category esport-category" data-sport="freefire"><i class="fas fa-crosshairs"></i> <span data-i18n="freefire">Free Fire</span></button>
+                            <button class="sport-category esport-category" data-sport="pubg"><i class="fas fa-skull"></i> <span data-i18n="pubg">PUBG</span></button>
+                            <button class="sport-category esport-category" data-sport="cs2"><i class="fas fa-bomb"></i> <span data-i18n="cs2">CS2</span></button>
+                            <button class="sport-category esport-category" data-sport="dota2"><i class="fas fa-dragon"></i> <span data-i18n="dota2">Dota 2</span></button>
+                            <button class="sport-category esport-category" data-sport="lol"><i class="fas fa-hat-wizard"></i> <span data-i18n="lol">LoL</span></button>
+                            <button class="sport-category esport-category" data-sport="valorant"><i class="fas fa-shield-haltered"></i> <span data-i18n="valorant">Valorant</span></button>
+                        </div>
+                        <div class="sports-row">
+                            <button class="sport-category esport-category" data-sport="overwatch"><i class="fas fa-robot"></i> <span data-i18n="overwatch">Overwatch</span></button>
+                            <button class="sport-category esport-category" data-sport="rainbow"><i class="fas fa-shield"></i> <span data-i18n="rainbow">Rainbow Six</span></button>
+                            <button class="sport-category esport-category" data-sport="apex"><i class="fas fa-ghost"></i> <span data-i18n="apex">Apex</span></button>
+                            <button class="sport-category esport-category" data-sport="fifa"><i class="fas fa-futbol"></i> <span data-i18n="fifa">FIFA</span></button>
+                            <button class="sport-category esport-category" data-sport="minecraft"><i class="fas fa-cube"></i> <span data-i18n="minecraft">Minecraft</span></button>
+                            <button class="sport-category esport-category" data-sport="wow"><i class="fas fa-dragon"></i> <span data-i18n="wow">WoW</span></button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="action-buttons-container">
+                    <div class="action-buttons">
+                        <button class="btn btn-primary" id="esportCreateBtn"><i class="fas fa-plus-circle"></i> <span data-i18n="createMatch">Матч құру</span></button>
+                        <button class="btn btn-secondary" id="esportTeamBtn"><i class="fas fa-users"></i> <span data-i18n="createTeam">Команда құру</span></button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- МАТЧ ҚҰРУ ФОРМАСЫ (Google Maps қосылған) -->
+            <div id="createMatchFormContainer" class="create-match-container hidden">
+                <div class="create-match-card">
+                    <h3><i class="fas fa-plus-circle"></i> <span data-i18n="createNewMatch">Жаңа матч құру</span></h3>
+                    
+                    <!-- VISA КАРТА ФОРМАСЫ -->
+                    <div class="visa-card-section">
+                        <div class="visa-card-header">
+                            <i class="fab fa-cc-visa" style="color: #1a1f71;"></i>
+                            <span>Visa картасы</span>
+                        </div>
+                        <div class="visa-card-form">
+                            <div class="form-group">
+                                <label data-i18n="cardNumber">Карта нөмірі</label>
+                                <input type="text" id="matchVisaCardNumber" placeholder="4111 1111 1111 1111" maxlength="19">
+                            </div>
+                            <div class="form-group">
+                                <label data-i18n="cardHolder">Карта иесі</label>
+                                <input type="text" id="matchVisaCardHolder" placeholder="DINMUKHAMMED B.">
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group half">
+                                    <label data-i18n="expiryDate">Мерзімі</label>
+                                    <input type="text" id="matchVisaExpiry" placeholder="MM/YY" maxlength="5">
+                                </div>
+                                <div class="form-group half">
+                                    <label data-i18n="cvv">CVV</label>
+                                    <input type="text" id="matchVisaCvv" placeholder="123" maxlength="3">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- МАТЧ АТАУЫ -->
+                    <div class="form-group">
+                        <label data-i18n="matchTitle">Матч атауы</label>
+                        <input type="text" id="matchTitle" placeholder="Мысалы: Жаңа матч">
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label data-i18n="sportType">Спорт түрі</label>
+                            <select id="matchSportSelect">
+                                <option value="football">⚽ <span data-i18n="football">Футбол</span></option>
+                                <option value="basketball">🏀 <span data-i18n="basketball">Баскетбол</span></option>
+                                <option value="volleyball">🏐 <span data-i18n="volleyball">Волейбол</span></option>
+                                <option value="tennis">🎾 <span data-i18n="tennis">Теннис</span></option>
+                                <option value="freefire">🔥 <span data-i18n="freefire">Free Fire</span></option>
+                                <option value="pubg">🪂 <span data-i18n="pubg">PUBG</span></option>
+                                <option value="cs2">💣 <span data-i18n="cs2">CS2</span></option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label data-i18n="city">Қала</label>
+                            <select id="matchCitySelect">
+                                <option value="taraz">🇰🇿 <span data-i18n="taraz">Тараз</span></option>
+                                <option value="almaty">🇰🇿 <span data-i18n="almaty">Алматы</span></option>
+                                <option value="astana">🇰🇿 <span data-i18n="astana">Астана</span></option>
+                                <option value="shymkent">🇰🇿 <span data-i18n="shymkent">Шымкент</span></option>
+                                <option value="online">🌐 <span data-i18n="online">Онлайн</span></option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label data-i18n="location">Мекен-жай</label>
+                            <input type="text" id="matchLocation" placeholder="Орталық стадион">
+                        </div>
+                        <div class="form-group">
+                            <label data-i18n="dateTime">Күні мен уақыты</label>
+                            <input type="datetime-local" id="matchTime">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label data-i18n="maxPlayers">Ойыншылар саны</label>
+                            <select id="matchPlayersCount">
+                                <option value="4">4 <span data-i18n="players">ойыншы</span></option>
+                                <option value="6">6 <span data-i18n="players">ойыншы</span></option>
+                                <option value="8">8 <span data-i18n="players">ойыншы</span></option>
+                                <option value="10">10 <span data-i18n="players">ойыншы</span></option>
+                                <option value="12">12 <span data-i18n="players">ойыншы</span></option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label data-i18n="price">Бағасы (₸)</label>
+                            <div class="price-input-wrapper">
+                                <input type="number" id="matchPrice" value="0" min="0">
+                                <span class="price-currency">₸</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- GOOGLE MAPS БӨЛІМІ (ЖАҢА) -->
+                    <div class="form-group">
+                        <label>📍 Орналасқан жер (картадан таңдаңыз)</label>
+                        <div class="google-map-container" style="height: 250px; width: 100%; border-radius: 20px; border: 2px solid rgba(0,200,255,0.3); margin-bottom: 15px; overflow: hidden;">
+                            <iframe 
+                                id="googleMap"
+                                src="https://www.google.com/maps/embed?pb=!1m14!1m12!1m3!1d10000!2d71.37!3d42.9!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!5e0!3m2!1skk!2skz!4v1234567890" 
+                                style="width: 100%; height: 100%; border: none;"
+                                allowfullscreen>
+                            </iframe>
+                        </div>
+                        
+                        <div class="map-coordinates" style="display: flex; gap: 15px; margin-bottom: 15px;">
+                            <input type="text" id="matchLat" placeholder="Ендік (lat)" value="42.9" style="flex: 1; padding: 12px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 30px; color: white;">
+                            <input type="text" id="matchLng" placeholder="Бойлық (lng)" value="71.37" style="flex: 1; padding: 12px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 30px; color: white;">
+                        </div>
+                        
+                        <div style="display: flex; gap: 10px; margin-bottom: 15px;">
+                            <button type="button" id="tarazLocationBtn" class="btn-promo" style="flex: 1;"><i class="fas fa-map-marker-alt"></i> Тараз</button>
+                            <button type="button" id="almatyLocationBtn" class="btn-promo" style="flex: 1;"><i class="fas fa-map-marker-alt"></i> Алматы</button>
+                        </div>
+                        
+                        <div style="display: flex; gap: 10px; margin-bottom: 15px;">
+                            <button type="button" id="astanaLocationBtn" class="btn-promo" style="flex: 1;"><i class="fas fa-map-marker-alt"></i> Астана</button>
+                            <button type="button" id="onlineLocationBtn" class="btn-promo" style="flex: 1;"><i class="fas fa-globe"></i> Онлайн</button>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>🔗 Google Maps сілтемесі (міндетті емес)</label>
+                            <input type="url" id="matchMapLink" placeholder="https://maps.google.com/..." value="https://maps.google.com/?q=42.9,71.37">
+                        </div>
+                        
+                        <small style="color: #aaddff; display: block; text-align: center;">Қаланы таңдап, координаттар автоматты түрде жазылады</small>
+                    </div>
+                    
+                    <!-- ПРОМОКОД -->
+                    <div class="promocode-section">
+                        <div class="form-group">
+                            <label data-i18n="promocode">Промокод</label>
+                            <div class="promocode-input-wrapper">
+                                <input type="text" id="promocodeInput" placeholder="FAST2025">
+                                <button id="applyPromocodeInline" class="btn-promo"><i class="fas fa-tag"></i> <span data-i18n="apply">Қолдану</span></button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button class="btn btn-secondary" id="cancelCreateMatch"><i class="fas fa-arrow-left"></i> <span data-i18n="back">Артқа</span></button>
+                        <button class="btn btn-primary" id="submitCreateMatch"><i class="fas fa-check"></i> <span data-i18n="createMatch">Матч құру</span></button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- КАРТА ЖӘНЕ ТУРНИРЛЕР -->
+            <div class="map-and-tournaments-section">
+                <div class="map-container">
+                    <div class="map-header">
+                        <h3><i class="fas fa-map-marked-alt" style="color: #00c8ff;"></i> <span data-i18n="nearbyMatches">Жақын матчтар</span></h3>
+                        <div class="map-controls">
+                            <button id="findMeBtn" class="map-control-btn"><i class="fas fa-location-arrow"></i> <span data-i18n="myLocation">Менің орным</span></button>
+                            <button id="refreshMapBtn" class="map-control-btn"><i class="fas fa-sync-alt"></i> <span data-i18n="refresh">Жаңарту</span></button>
+                        </div>
+                    </div>
+                    <div id="map"></div>
+                    <div class="nearby-filters">
+                        <span class="nearby-option active" data-distance="all" data-i18n="all">Барлығы</span>
+                        <span class="nearby-option" data-distance="5">5 <span data-i18n="km">км</span></span>
+                        <span class="nearby-option" data-distance="10">10 <span data-i18n="km">км</span></span>
+                        <span class="nearby-option" data-distance="20">20 <span data-i18n="km">км</span></span>
+                        <span id="nearbyCount" style="margin-left: auto; color: #aaddff;"><span data-i18n="nearbyMatchesCount">Жақында 3 матч</span></span>
+                    </div>
+                </div>
+                
+                <div class="tournaments-sidebar">
+                    <div class="tournaments-header">
+                        <h3><i class="fas fa-trophy" style="color: #ffd700;"></i> <span data-i18n="tournaments">ТУРНИРЛЕР</span></h3>
+                        <button id="openTournamentModal" class="btn-create-tournament"><i class="fas fa-plus-circle"></i> <span data-i18n="create">Құру</span></button>
+                    </div>
+                    
+                    <div class="tournaments-list" id="tournamentList">
+                        <div class="tournament-card" data-sport="football" data-city="taraz">
+                            <div class="tournament-sport-badge"><i class="fas fa-futbol"></i> <span data-i18n="football">Футбол</span></div>
+                            <div class="tournament-price-badge"><i class="fas fa-tag"></i> 5 000 ₸</div>
+                            <h4>🏆 <span data-i18n="tarazCup">Тараз Кубогі</span></h4>
+                            <div class="tournament-info"><i class="fas fa-map-marker-alt"></i> <span data-i18n="taraz">Тараз</span> • <i class="far fa-calendar"></i> 20.04.2025</div>
+                            <div class="tournament-footer">
+                                <span><i class="fas fa-users"></i> 8/16</span>
+                                <button class="btn-join-tournament" onclick="joinTournament('Тараз Кубогі', 5000)"><span data-i18n="join">Қатысу</span></button>
+                            </div>
+                        </div>
+                        
+                        <div class="tournament-card" data-sport="freefire" data-city="online">
+                            <div class="tournament-sport-badge esport"><i class="fas fa-crosshairs"></i> <span data-i18n="freefire">Free Fire</span></div>
+                            <div class="tournament-price-badge"><i class="fas fa-tag"></i> 2 500 ₸</div>
+                            <h4>🔥 FF Championship</h4>
+                            <div class="tournament-info"><i class="fas fa-globe"></i> <span data-i18n="online">Онлайн</span> • <i class="far fa-calendar"></i> 22.04.2025</div>
+                            <div class="tournament-footer">
+                                <span><i class="fas fa-users"></i> 12/32</span>
+                                <button class="btn-join-tournament" onclick="joinTournament('FF Championship', 2500)"><span data-i18n="join">Қатысу</span></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- БЕЛСЕНДІ МАТЧТАР -->
+            <div class="section-header-with-actions">
+                <h2>⚡ <span data-i18n="activeMatches">БЕЛСЕНДІ МАТЧТАР</span></h2>
+                <div class="section-filters">
+                    <span class="filter-badge active" data-filter="all" data-i18n="all">Барлығы</span>
+                    <span class="filter-badge" data-filter="free" data-i18n="free">Тегін</span>
+                    <span class="filter-badge" data-filter="paid" data-i18n="premium">PREMIUM</span>
+                </div>
+            </div>
+            
+            <div class="matches-grid" id="matchList">
+                <!-- Матчтар осында динамикалық түрде қосылады -->
+            </div>
+
+            <!-- САЙДБАР -->
+            <div class="sidebar-section">
+                <div class="friends-section">
+                    <div class="section-header">
+                        <h4><i class="fas fa-user-friends"></i> <span data-i18n="friends">Достар</span> (8)</h4>
+                        <span class="view-all" data-i18n="all">Барлығы</span>
+                    </div>
+                    <div class="friends-list">
+                        <div class="friend-item">
+                            <div class="friend-avatar online">Е</div>
+                            <div class="friend-info">
+                                <span class="friend-name">Ерболат</span>
+                                <span class="friend-status" data-i18n="online">Онлайн</span>
+                            </div>
+                        </div>
+                        <div class="friend-item">
+                            <div class="friend-avatar">М</div>
+                            <div class="friend-info">
+                                <span class="friend-name">Марат</span>
+                                <span class="friend-status">15 <span data-i18n="min">мин</span></span>
+                            </div>
+                        </div>
+                        <div class="friend-item">
+                            <div class="friend-avatar online">А</div>
+                            <div class="friend-info">
+                                <span class="friend-name">Айбек</span>
+                                <span class="friend-status" data-i18n="online">Онлайн</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bonus-card">
+                    <div class="bonus-header">
+                        <i class="fas fa-gift"></i>
+                        <span data-i18n="yourBonuses">Бонустарыңыз</span>
+                    </div>
+                    <div class="bonus-amount">1 250 ₸</div>
+                    <div class="bonus-progress">
+                        <div class="bonus-progress-bar" style="width: 65%;"></div>
+                    </div>
+                    <div class="bonus-next"><span data-i18n="nextBonus">Келесі бонус</span>: 2 000 ₸ (65%)</div>
+                </div>
+
+                <div class="kaspi-qr-section">
+                    <div class="kaspi-qr-header">
+                        <i class="fas fa-qrcode"></i>
+                        <span data-i18n="kaspiQRPayment">Kaspi QR төлем</span>
+                    </div>
+                    <div class="qr-placeholder">
+                        <i class="fas fa-qrcode"></i>
+                        <span data-i18n="qrCode">QR код</span>
+                    </div>
+                    <div class="kaspi-qr-amount">
+                        <span data-i18n="amount">Сома</span>:
+                        <span class="amount">1 990 ₸</span>
+                    </div>
+                    <button class="kaspi-qr-pay" onclick="openKaspiPayment('FASTTEAM PREMIUM', 1990)"><span data-i18n="scanQR">QR сканерлеу</span></button>
+                </div>
+
+                <!-- WAITLIST STATUS -->
+                <div class="waitlist-status-card hidden" id="waitlistStatusCard">
+                    <div class="waitlist-status-header">
+                        <i class="fas fa-clock"></i>
+                        <span data-i18n="yourPosition">Сіздің кезегіңіз</span>
+                    </div>
+                    <div class="waitlist-position-badge" id="waitlistPositionBadge">#3</div>
+                    <div class="waitlist-match-name" id="waitlistMatchName">⚽ Динамо</div>
+                    <div class="waitlist-progress-small">
+                        <div class="waitlist-progress-bar-small" id="waitlistProgressSmall" style="width: 60%;"></div>
+                    </div>
+                    <button class="waitlist-view-btn" onclick="openWaitlist('Динамо')"><span data-i18n="viewDetails">Толығырақ</span></button>
+                </div>
+            </div>
+
+            <!-- PREMIUM -->
+            <div class="premium-section">
+                <div class="premium-text">
+                    <h3><i class="fas fa-crown" style="color: #ffd700;"></i> FASTTEAM PREMIUM</h3>
+                    <p data-i18n="premiumFeatures">✓ 0% комиссия • Шексіз матч • Жарнамасыз</p>
+                </div>
+                <div class="premium-payment-cards">
+                    <div class="premium-card kaspi-premium" onclick="copyKaspiNumber()">
+                        <div class="premium-card-header">
+                            <i class="fas fa-credit-card" style="color: #ffd700;"></i>
+                            <span>Kaspi Gold</span>
+                        </div>
+                        <div class="premium-card-number">4400 4304 3034 6997</div>
+                        <div class="premium-card-name">
+                            <i class="fas fa-user"></i> Дінмұхаммед Б.
+                        </div>
+                        <button class="premium-card-copy-btn" onclick="copyKaspiNumber(event)">
+                            <i class="fas fa-copy"></i> Көшіру
+                        </button>
+                    </div>
+                    
+                    <div class="premium-card halyk-premium" onclick="copyHalykNumber()">
+                        <div class="premium-card-header">
+                            <i class="fas fa-university" style="color: #00c8ff;"></i>
+                            <span>Халық Банк</span>
+                        </div>
+                        <div class="premium-card-number">4003 0351 9766 2062</div>
+                        <div class="premium-card-name">
+                            <i class="fas fa-user"></i> Дінмұхаммед Б.
+                        </div>
+                        <div class="premium-card-details">
+                            <span>Мерзімі: 12/27</span>
+                        </div>
+                        <button class="premium-card-copy-btn" onclick="copyHalykNumber(event)">
+                            <i class="fas fa-copy"></i> Көшіру
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ХАБАРЛАМА -->
+    <div id="copyNotification" class="copy-notification hidden">
+        <i class="fas fa-check-circle"></i>
+        <span id="copyNotificationText" data-i18n="numberCopied">Нөмір көшірілді!</span>
+    </div>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    
+    <!-- QR Code Generator -->
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.1/build/qrcode.min.js"></script>
+    
+    <!-- JavaScript файл -->
+    <script src="script.js"></script>
+</body>
+</html>
